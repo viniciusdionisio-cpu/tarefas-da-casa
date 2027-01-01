@@ -1,0 +1,8 @@
+{
+  "name": "tarefas-da-casa",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "tarefas-da-casa" }]
+}
