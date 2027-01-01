@@ -1,0 +1,186 @@
+{
+const ler=()=>{try{return JSON.parse(localStorage.getItem('tc_dados'))}catch(e){return null}},guarda=()=>{try{localStorage.setItem('tc_dados',JSON.stringify({v:ver,docs}))}catch(e){}};
+let docs={},ver=-1,vivo=false,gravando=0,giro=0,L=[];const ini=ler();if(ini?.docs)docs=ini.docs;
+const snap=(p,d)=>({id:p.split('/')[1],exists:!!d,data:()=>d,metadata:{fromCache:!vivo}});
+const avisaTodos=()=>L.forEach(f=>f());
+const api=async(c,o)=>{const k=new AbortController,t=setTimeout(()=>k.abort(),12000);try{const r=await fetch('./api/'+c,{cache:'no-store',signal:k.signal,...o});if(!r.ok)throw{code:'unavailable',st:r.status};return await r.json()}catch(e){throw e.code?e:{code:'unavailable'}}finally{clearTimeout(t)}};
+const manda=(c,b)=>api(c,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+let puxando=false;
+async function puxa(){if(puxando||gravando)return;puxando=true;const g=giro;try{const r=await api('dados?v='+ver);if(g==giro&&!gravando){const mudou=!vivo||!!r.docs;vivo=true;if(r.docs){docs=r.docs;ver=r.v;window.casa.vpub=r.vpub;guarda()}if(mudou)avisaTodos()}}catch(e){}finally{puxando=false}}
+async function grava(op,path,data){giro++;gravando++;
+ if(op=='delete')delete docs[path];else docs={...docs,[path]:op=='update'?{...docs[path],...data}:data};avisaTodos();
+ try{const r=await manda('grava',{op,path,data});if(r.v==ver+1)ver=r.v;else ver=-1;guarda()}catch(e){ver=-1;throw e}finally{gravando--;if(!gravando&&ver==-1)puxa()}}
+const doc=p=>({set:d=>grava('set',p,d),update:d=>grava('update',p,d),delete:()=>grava('delete',p),onSnapshot:f=>{const g=()=>f(snap(p,docs[p]));L.push(g);g()}});
+const col=(c,ord,max)=>({doc:i=>doc(c+'/'+(i||Date.now().toString(36)+Math.random().toString(36).slice(2,10))),orderBy:f=>col(c,f,max),limit:n=>col(c,ord,n),
+ onSnapshot:f=>{const g=()=>{const l=Object.entries(docs).filter(([k])=>k.startsWith(c+'/')).map(([k,d])=>snap(k,d));if(ord)l.sort((a,b)=>b.data()[ord]-a.data()[ord]);f({docs:l.slice(0,max||1e9),metadata:{fromCache:!vivo}})};L.push(g);g()}});
+window.claude={use:async n=>n=='db'?{doc,collection:c=>col(c)}:null};
+window.casa={manda,puxa,velhas:async(de,ate)=>{const r=await api('velhas?de='+de+'&ate='+ate);return Object.entries(r.docs).map(([k,d])=>({...d,id:k.split('/')[1]}))}};
+puxa();setInterval(()=>document.hidden||puxa(),4000);
+const volta=()=>{if(!document.hidden){puxa();try{navigator.clearAppBadge?.()}catch(e){}}};document.addEventListener('visibilitychange',volta);addEventListener('online',volta);volta();
+if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',()=>puxa())}
+}
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('tc_'+k);localStorage.setItem('tc_'+k,v)}catch(e){return null}};
+const EMS=['🍽️','🧹','🧽','🧺','👕','🛏️','🚽','🚿','🗑️','🍳','🍚','🛒','🪟','🧊','🔥','🌱','🐶','🐱','🚗','💡','💸','🧸','📦','🔧','🪣','☕','🍞','🥩','👶','📚','💊','🏠'];
+const CARAS=['🧔','👨','🤠','🦸‍♂️','👩','👱‍♀️','👸','🦸‍♀️','🐯','🐱','🦊','🐼'];
+const MOV={'🧺':'gira','🚗':'treme','🔥':'treme','🧊':'treme','🔧':'balanca','🧹':'balanca','🧽':'balanca','🍳':'treme','🚿':'treme','🌱':'balanca','🐶':'pula','🐱':'pula','🗑️':'treme','🍽️':'gira','✅':'pula','👀':'balanca','📣':'treme','💬':'pula'};
+const em=(e,m)=>`<span class="em ${m||MOV[e]||'pula'}" aria-hidden="true">${esc(e)}</span>`;
+const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const seg=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+const mes=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)};
+const chave=r=>r=='d'?ymd(new Date()):r=='w'?'s'+ymd(seg()):r=='m'?ymd(new Date()).slice(0,7):'x';
+const quando=n=>{const d=new Date(n),h=p2(d.getHours())+':'+p2(d.getMinutes()),o=new Date();o.setDate(o.getDate()-1);return ymd(d)==ymd(new Date())?'hoje, '+h:ymd(d)==ymd(o)?'ontem, '+h:p2(d.getDate())+'/'+p2(d.getMonth()+1)+', '+h};
+let db,cfg={n1:'Vinicius',n2:'Esposa',e1:'🧔',e2:'👩',f1:'',f2:'',premio:''},T=[],F=[],D={},P={},sel=null,A=[],pronto={},eu=ls('eu'),visto=+ls('visto')||0,filtro='T',aba='Tarefas',edit=null,emo='🧹',som,ult=Date.now(),desf=null;
+const nome=q=>q==1?cfg.n1:q==2?cfg.n2:'Alguém',cara=q=>q==1?cfg.e1:cfg.e2;
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const feito=t=>F.find(f=>f.id==t.id+'_'+chave(t.rep))||(t.rep=='x'&&t.feita?{quem:t.feitaPor,at:t.feita,pts:t.pts,id:t.id+'_x'}:null);
+const fazendo=t=>{const d=D[t.id];return d&&Date.now()-d.at<432e5?d:null};
+const pedido=t=>{const p=P[t.id];return p&&p.k==chave(t.rep)?p:null},dono=t=>pedido(t)?.quem||t.quem;
+const pontos=(q,ini)=>F.filter(f=>f.quem==q&&f.at>=+ini).reduce((s,f)=>s+f.pts,0);
+
+function toast(e,t){const x=document.createElement('div');x.className='toast';x.innerHTML=em(e)+'<b>'+esc(t)+'</b>';const c=$('toasts');try{c.hidePopover?.();c.showPopover?.()}catch(_){}c.append(x);setTimeout(()=>{x.remove();if(!c.children.length)try{c.hidePopover?.()}catch(_){}},5500)}
+function bip(){if(!som)return;try{[660,880].forEach((f,i)=>{const o=som.createOscillator(),g=som.createGain(),t=som.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(som.destination);o.start(t);o.stop(t+.32)})}catch(e){}}
+addEventListener('pointerdown',()=>{try{som=som||new (window.AudioContext||window.webkitAudioContext)();som.resume()}catch(e){}},true);
+function festa(e){for(let i=0;i<16;i++){const s=document.createElement('span');s.className='cf';s.textContent=[e,'⭐','🎉'][i%3];const a=Math.random()*6.28,r=120+Math.random()*190;s.style.cssText=`--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-60}px;--r:${Math.random()*500-250}deg`;document.body.append(s);setTimeout(()=>s.remove(),1400)}}
+async function salvar(f){if(!db){toast('📣','Ainda sem conexão. Tente de novo.');return false}try{await f();return true}catch(e){toast('📣',e?.code=='invalid_argument'?'Não salvou. Quem usa precisa ser convidado como Editor.':e?.code=='quota_exceeded'?'O espaço do aplicativo encheu.':'Não salvou. Veja a internet e tente de novo.');return false}}
+
+function tarefaHtml(t){const f=feito(t),d=!f&&fazendo(t),now=new Date(),hj=t.rep=='d'||(t.rep=='w'&&t.dia!==''&&+t.dia==now.getDay());
+ const at=!f&&hj&&t.hora&&t.hora<p2(now.getHours())+':'+p2(now.getMinutes());
+ const inf=f?`${esc(nome(f.quem))} fez ${quando(f.at)}`:[d?`<b>${esc(nome(d.quem))} está fazendo</b>`:'',t.rep=='w'&&t.dia!==''?DIAS[+t.dia]:'',t.hora?(at?`<span class="tarde">Atrasada, era ${esc(t.hora)}</span>`:'até '+esc(t.hora)):'',pedido(t)?`<b>${esc(nome(pedido(t).de))} mandou para ${esc(nome(pedido(t).quem))}</b>`:t.quem?'para '+esc(nome(t.quem)):'qualquer um'].filter(Boolean).join(' · ');
+ if(sel&&!f)return `<button type="button" class="t sl" data-id="${esc(t.id)}" aria-pressed="${sel.has(t.id)}"><span class="cx" aria-hidden="true">${sel.has(t.id)?'✓':''}</span>${em(t.e,'x')}<span class="nome">${esc(t.nome)}<small>${inf}</small></span><span class="pts">${esc(t.pts)}<small>pontos</small></span></button>`;
+ return `<article class="t ${f?'ok':d?'fz':''}" data-id="${esc(t.id)}">${f?em('✅'):em(t.e)}<button type="button" class="nome" data-a="ed" aria-label="Editar ${esc(t.nome)}">${esc(t.nome)}<small>${inf}</small></button><div class="pts">${esc(t.pts)}<small>pontos</small></div><div class="ac">${f?'<button type="button" data-a="un">Desfazer</button>':(d&&d.quem==eu?'<button type="button" data-a="nao">Desistir</button>':d?'':'<button type="button" data-a="vou">Vou fazer</button>')+'<button type="button" class="go" data-a="ok">Concluir</button><button type="button" class="lem" data-a="lem" aria-label="Lembrar o outro">📣</button>'}</div></article>`}
+function desenha(){
+ [1,2].forEach(q=>put($('j'+q),em(cara(q),q==1?'balanca':'pula')+`<b class="n">${pontos(q,seg())}</b><span class="q">${esc(nome(q))}</span>`));
+ if(pronto.t&&pronto.f){
+  const dow=new Date().getDay(),doDia=t=>t.rep=='d'||(t.rep=='w'&&t.dia!==''&&+t.dia==dow),h=T.filter(doDia),ok=h.filter(feito).length;
+  const w=document.querySelectorAll('.win'),n=h.length?(ok==h.length?w.length:Math.floor(ok/h.length*w.length)):0;w.forEach((x,i)=>x.classList.toggle('on',(ok>0&&i==0)||i<n));
+  $('dia').textContent=!h.length?'Nenhuma tarefa para hoje':ok==h.length?'Casa toda acesa: tudo de hoje está feito!':`${ok} de ${h.length} tarefas de hoje feitas`;
+  const V=T.filter(t=>filtro=='T'||!dono(t)||dono(t)==eu).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99')||a.nome.localeCompare(b.nome)),ab=V.filter(t=>!feito(t)),fe=V.filter(t=>feito(t)&&(t.rep!='x'||feito(t).at>Date.now()-6048e5));
+  const g=(t,l)=>l.length?`<h2>${t}</h2>`+l.map(tarefaHtml).join(''):'';
+  put($('lista'),V.length?(ab.length?'':`<div class="vazio">${em('🎉','pula')}<h2>Tudo feito por aqui</h2></div>`)+g('Hoje',ab.filter(doDia))+g('Nesta semana',ab.filter(t=>t.rep=='w'&&!doDia(t)))+g('Neste mês',ab.filter(t=>t.rep=='m'))+g('Só uma vez',ab.filter(t=>t.rep=='x'))+(sel?'':g('Já feitas',fe)):`<div class="vazio">${em('🧹')}<h2>Nenhuma tarefa ainda</h2><p>Toque em Nova tarefa para começar.</p></div>`);
+ }
+ const barras=i=>{const a=[pontos(1,i),pontos(2,i)],m=Math.max(...a,1);return [1,2].map(q=>`<div class="bar"><div><span>${esc(cara(q))} ${esc(nome(q))}</span><span>${a[q-1]} pontos</span></div><i style="width:${a[q-1]/m*100}%;background:var(--p${q})"></i></div>`).join('')};
+ put($('bSem'),barras(seg()));put($('bMes'),barras(mes()));
+ $('premio').textContent=cfg.premio||'Combinem o que o vencedor ganha.';
+ put($('hist'),F.slice(0,30).map(f=>`<div class="li">${em(f.e,'x')}<p>${esc(f.nome)}<small>${esc(nome(f.quem))}, ${quando(f.at)}</small></p><b>+${esc(f.pts)}</b></div>`).join('')||'<p class="soft">Quando alguém concluir uma tarefa, ela aparece aqui.</p>');
+ put($('avs'),A.slice(0,60).map(a=>`<div class="li ${a.quem!=eu&&a.at>visto?'novo':''}">${em(a.e,'x')}<p>${esc(a.txt)}<small>${quando(a.at)}</small></p></div>`).join('')||'<p class="soft">Os avisos de tarefa começada e concluída aparecem aqui.</p>');
+ if(pronto.t&&pronto.f)barra();
+ if(aba=='Dias')calendario();
+ const n=A.filter(a=>a.quem!=eu&&a.at>visto).length;$('nov').hidden=!n;$('nov').textContent=n;
+}
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let mc=mes(),dc=ymd(new Date());const velhos={};
+function calendario(){
+ const a=mc.getFullYear(),m=mc.getMonth(),fim=new Date(a,m+1,1),k=ymd(mc),hj=ymd(new Date());
+ const aoVivo=+mc>Date.now()-70*864e5;
+ if(!aoVivo&&!velhos[k]&&db){velhos[k]={l:[],c:1};window.casa.velhas(+mc,+fim).then(l=>{velhos[k]={l};desenha()}).catch(()=>{delete velhos[k];toast('📣','Não consegui abrir este mês. Tente de novo.')})}
+ const L=(aoVivo?F:velhos[k]?.l||[]).filter(f=>f.at>=+mc&&f.at<+fim),por={};L.forEach(f=>(por[ymd(new Date(f.at))]??=[]).push(f));
+ $('mT').textContent=MES[m]+' de '+a;$('mP').disabled=fim>new Date();$('mP').style.visibility=$('mP').disabled?'hidden':'';
+ let h='<span></span>'.repeat((mc.getDay()+6)%7);
+ for(let d=1;d<=new Date(a,m+1,0).getDate();d++){const y=ymd(new Date(a,m,d)),l=por[y]||[],q=[1,2].map(x=>l.filter(f=>f.quem==x).length);
+  h+=`<button type="button" data-d="${y}" class="${l.length?'tem':''} ${y==hj?'hj':''}" aria-pressed="${y==dc}" aria-label="Dia ${d}, ${l.length==1?'1 tarefa feita':l.length+' tarefas feitas'}">${d}<s>${q.map((n,i)=>n?`<i class="${i?'b':''}" style="width:${Math.min(7+n*2,18)}px"></i>`:'').join('')}</s></button>`}
+ put($('cal'),h);put($('leg'),[1,2].map(q=>`<span><b style="background:var(--p${q})"></b>${esc(nome(q))}</span>`).join(''));
+ const l=(por[dc]||[]).slice().sort((x,y)=>x.at-y.at),dd=new Date(dc+'T12:00'),pt=q=>l.filter(f=>f.quem==q).reduce((s,f)=>s+f.pts,0);
+ $('dT').textContent=DIAS[dd.getDay()]+', '+dd.getDate()+' de '+MES[dd.getMonth()].toLowerCase();
+ put($('dL'),velhos[k]?.c&&!aoVivo?'<p class="soft">Abrindo…</p>':l.length?`<p><b>${esc(nome(1))}: ${pt(1)} pontos · ${esc(nome(2))}: ${pt(2)} pontos</b></p>`+l.map(f=>{const t=new Date(f.at);return `<div class="li">${em(f.e,'x')}<p>${esc(f.nome)}<small>${esc(nome(f.quem))} concluiu às ${p2(t.getHours())}:${p2(t.getMinutes())}</small></p><b>+${esc(f.pts)}</b></div>`}).join(''):'<p class="soft">Nenhuma tarefa concluída neste dia.</p>');
+}
+const muda=n=>{mc=new Date(mc.getFullYear(),mc.getMonth()+n,1);const h=new Date();dc=mc.getTime()==+mes()?ymd(h):ymd(mc);calendario()};
+$('mA').onclick=()=>muda(-1);$('mP').onclick=()=>muda(1);
+$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){dc=b.dataset.d;calendario()}};
+function ver(v){aba=v;['Tarefas','Dias','Placar','Avisos'].forEach(x=>$('v'+x).hidden=x!=v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));desenha();if(v=='Avisos'){visto=Date.now();ls('visto',visto);$('nov').hidden=true}}
+
+const tel=s=>{let d=String(s||'').replace(/\D/g,'').replace(/^0+/,'');return d.length==10||d.length==11?'55'+d:d.length>=12?d:''};
+async function avisa(e,txt,tit){const at=Date.now();await salvar(()=>db.collection('avisos').doc().set({e,txt,quem:+eu,at}));
+ if(ls('zap')!='1'){toast(e,tit);return}
+ const o=eu==1?2:1;$('zE').textContent=e;$('zT').textContent=tit;$('zM').textContent=txt;$('zA').textContent='Avisar '+nome(o)+' no WhatsApp';$('zA').href='https://wa.me/'+tel(cfg['f'+o])+'?text='+encodeURIComponent(txt);abre('dZap')}
+function abre(d){if(!$(d).open)$(d).showModal()}
+const ocup=new Set;
+async function acao(t,a){
+ if(a=='ed')return form(t);if(!eu)return pergunta();if(ocup.has(t.id))return;ocup.add(t.id);
+ try{const q=+eu,o=eu==1?2:1,ref=db&&db.doc('fazendo/'+t.id);
+ if(a=='vou'){if(await salvar(()=>ref.set({quem:q,at:Date.now()})))await avisa('👀',`👀 ${nome(q)} vai fazer: ${t.e} ${t.nome} (${t.pts} pontos)`,'Boa! Bora fazer')}
+ if(a=='nao')await salvar(()=>ref.delete());
+ if(a=='lem')await avisa('📣',`📣 ${nome(q)} lembrou: ${t.e} ${t.nome} ainda precisa ser feita. Vale ${t.pts} pontos!`,'Lembrar '+nome(o));
+ if(a=='ok'&&!feito(t)){const at=Date.now(),tem=!!D[t.id];if(await salvar(async()=>{await db.doc('feitas/'+t.id+'_'+chave(t.rep)).set({t:t.id,nome:t.nome,e:t.e,pts:t.pts,quem:q,at});if(t.rep=='x')await db.doc('tarefas/'+t.id).update({feita:at,feitaPor:q});if(tem)await ref.delete()})){festa(t.e);await avisa('✅',`✅ ${nome(q)} concluiu: ${t.e} ${t.nome} (+${t.pts} pontos)`,`Mais ${t.pts} pontos!`)}}
+ if(a=='un'){const f=feito(t);if(f)await salvar(async()=>{await db.doc('feitas/'+f.id).delete();if(t.rep=='x')await db.doc('tarefas/'+t.id).update({feita:null})})}
+ }finally{ocup.delete(t.id)}}
+function barra(){if(sel)for(const i of sel){const t=T.find(x=>x.id==i);if(!t||feito(t))sel.delete(i)}
+ const n=sel?sel.size:0;$('barra').hidden=!sel||aba!='Tarefas';document.body.classList.toggle('sel',!!sel);$('bSel').setAttribute('aria-pressed',!!sel);$('sOk').disabled=!n;$('sOk').textContent=n?`Mandar ${n} para ${nome(eu==1?2:1)}`:'Toque nas tarefas'}
+const modo=x=>{sel=x;desenha()};
+$('bSel').onclick=()=>eu?modo(sel?null:new Set):pergunta();$('sX').onclick=()=>modo(null);
+$('sOk').onclick=async()=>{const L=T.filter(t=>sel?.has(t.id)&&!feito(t)),q=+eu,o=q==1?2:1;if(!L.length)return;$('sOk').disabled=true;$('sOk').textContent='Mandando…';
+ const ok=await salvar(async()=>{for(const t of L)await db.doc('pedidos/'+t.id).set({quem:o,de:q,k:chave(t.rep),at:Date.now()})});if(!ok){barra();return}
+ modo(null);const n=L.length;await avisa('📋',`📋 ${nome(q)} mandou ${n==1?'1 tarefa':n+' tarefas'} para ${nome(o)}:\n${L.map(t=>`${t.e} ${t.nome} (${t.pts} pontos)`).join('\n')}\nTotal: ${L.reduce((a,t)=>a+t.pts,0)} pontos`,n==1?'Tarefa enviada':'Tarefas enviadas')};
+$('lista').onclick=e=>{const c=e.target.closest('.sl');if(c&&sel){const i=c.dataset.id;sel.has(i)?sel.delete(i):sel.add(i);desenha();return}const b=e.target.closest('[data-a]');if(!b)return;const t=T.find(x=>x.id==b.closest('.t').dataset.id);if(t)acao(t,b.dataset.a)};
+
+function pintaEmo(){put($('ems'),[...new Set([emo,...EMS])].sort((a,b)=>EMS.indexOf(a)-EMS.indexOf(b)).map(e=>`<button type="button" data-e="${esc(e)}" aria-label="Emoji ${esc(e)}" aria-pressed="${e==emo}">${esc(e)}</button>`).join(''))}
+$('ems').onclick=e=>{const b=e.target.closest('[data-e]');if(b){emo=b.dataset.e;$('ems').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b))}};
+const opDia=()=>$('lDia').hidden=$('tRep').value!='w';$('tRep').onchange=opDia;
+function form(t){edit=t?t.id:null;emo=t?.e||'🧹';$('tTit').textContent=t?'Editar tarefa':'Nova tarefa';$('tNome').value=t?.nome||'';$('tPts').value=t?.pts||10;$('tRep').value=t?.rep||'d';$('tDia').value=t?.dia??'';$('tHora').value=t?.hora||'';
+ $('tQuem').innerHTML=`<option value="0">Qualquer um</option><option value="1">${esc(cfg.n1)}</option><option value="2">${esc(cfg.n2)}</option>`;$('tQuem').value=t?.quem||0;$('bDel').hidden=!t;$('bDel').textContent='Excluir tarefa';desf=null;pintaEmo();opDia();abre('dTar')}
+$('bNova').onclick=()=>form();
+$('fTar').onsubmit=async e=>{e.preventDefault();const n=$('tNome').value.trim();if(!n)return;const d={nome:n,e:emo,pts:Math.round(+$('tPts').value),rep:$('tRep').value,dia:$('tRep').value=='w'?$('tDia').value:'',hora:$('tHora').value,quem:+$('tQuem').value};
+ if(await salvar(()=>edit?db.doc('tarefas/'+edit).update(d):db.collection('tarefas').doc().set(d)))$('dTar').close()};
+$('bDel').onclick=async()=>{if(desf!=edit){desf=edit;$('bDel').textContent='Toque de novo para excluir';return}if(await salvar(()=>db.doc('tarefas/'+edit).delete()))$('dTar').close()};
+
+const CK=['n1','n2','e1','e2','f1','f2','premio'];
+['c_e1','c_e2'].forEach(i=>$(i).innerHTML=CARAS.map(c=>`<option>${c}</option>`).join(''));
+function ajustes(){CK.forEach(k=>$('c_'+k).value=cfg[k]||'');$('c_zap').checked=ls('zap')=='1';abre('dCfg')}
+$('bCfg').onclick=ajustes;$('bPremio').onclick=()=>{ajustes();$('c_premio').focus()};
+$('fCfg').onsubmit=async e=>{e.preventDefault();ls('zap',$('c_zap').checked?'1':'0');const d=Object.fromEntries(CK.map(k=>[k,$('c_'+k).value.trim()]));if(await salvar(()=>db.doc('config/casa').set(d)))$('dCfg').close()};
+function pergunta(){put($('quem'),[1,2].map(q=>`<button type="button" data-q="${q}">${em(cara(q),'pula')}${esc(nome(q))}</button>`).join(''));abre('dQuem')}
+$('quem').onclick=e=>{const b=e.target.closest('[data-q]');if(b){eu=b.dataset.q;ls('eu',eu);if(!visto){visto=Date.now();ls('visto',visto)}$('dQuem').close();desenha();religa()}};
+$('bTroca').onclick=()=>{$('dCfg').close();pergunta()};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('zA').onclick=()=>setTimeout(()=>$('dZap').close(),400);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ver(b.dataset.v);scrollTo(0,0)});
+[['fT','T'],['fM','M']].forEach(([i,v])=>$(i).onclick=()=>{filtro=v;$('fT').setAttribute('aria-pressed',v=='T');$('fM').setAttribute('aria-pressed',v=='M');desenha()});
+$('fRec').onsubmit=async e=>{e.preventDefault();const v=$('recado').value.trim();if(!v)return;if(!eu)return pergunta();$('recado').value='';await avisa('💬',`💬 ${nome(eu)}: ${v}`,'Recado enviado')};
+
+const CAMPOS=['tNome','tPts','tRep','tDia','tHora','tQuem'];
+function volta(s){if(!s)return;if(s.sel)sel=new Set(s.sel);if(s.aba)ver(s.aba);if(s.rec)$('recado').value=s.rec;if(s.tar){form();edit=s.tar.edit;emo=s.tar.emo;if(edit){$('tTit').textContent='Editar tarefa';$('bDel').hidden=false}CAMPOS.forEach((k,i)=>$(k).value=s.tar.v[i]);pintaEmo();opDia()}if(s.cfg){ajustes();CK.forEach((k,i)=>$('c_'+k).value=s.cfg[i])}}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({aba,sel:sel&&[...sel],rec:$('recado').value,tar:$('dTar').open?{edit,emo,v:CAMPOS.map(k=>$(k).value)}:null,cfg:$('dCfg').open?CK.map(k=>$('c_'+k).value):null}));
+const falha=m=>{$('erro').hidden=!m;$('erro').textContent=m||''};
+desenha();if(hot?.ready)hot.ready(volta);else volta(hot?.data);
+const timer=setTimeout(()=>falha('As tarefas ainda não carregaram. Veja se a internet está funcionando.'),12000);
+(async()=>{
+ db=await window.claude?.use?.('db');
+ if(!db){clearTimeout(timer);$('dia').textContent='Sem acesso às tarefas';falha('Entre na sua conta do Claude para ver e marcar as tarefas.');return}
+ const err=()=>{clearTimeout(timer);falha('A conexão com as tarefas caiu. Feche e abra o aplicativo.')};
+ const linhas=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+ db.doc('config/casa').onSnapshot(s=>{if(s.exists)cfg={...cfg,...s.data()};desenha();if(!eu&&!s.metadata.fromCache)pergunta()},err);
+ db.collection('tarefas').onSnapshot(s=>{T=linhas(s);if(T.length||!s.metadata.fromCache)pronto.t=1;if(!s.metadata.fromCache){clearTimeout(timer);falha()}desenha()},err);
+ db.collection('feitas').orderBy('at','desc').limit(1000).onSnapshot(s=>{F=linhas(s);if(F.length||!s.metadata.fromCache)pronto.f=1;desenha()},err);
+ db.collection('fazendo').onSnapshot(s=>{D={};linhas(s).forEach(x=>D[x.id]=x);desenha()},err);
+ db.collection('pedidos').onSnapshot(s=>{P={};linhas(s).forEach(x=>P[x.id]=x);desenha()},err);
+ let podou;const vistos=new Set;
+ db.collection('avisos').orderBy('at','desc').limit(300).onSnapshot(s=>{A=linhas(s);
+  const novos=A.filter(a=>a.at>ult-3e5&&a.at>visto&&eu&&a.quem!=eu&&!vistos.has(a.id));A.forEach(a=>vistos.add(a.id));
+  if(novos.length){novos.slice(0,3).forEach(a=>toast(a.e,a.txt.split('\n')[0].replace(/^\S+ /,'').replace(/:$/,'')));bip()}
+  if(aba=='Avisos'&&!document.hidden){desenha();visto=Date.now();ls('visto',visto);$('nov').hidden=true}else desenha();
+  if(!podou&&!s.metadata.fromCache){podou=1;(async()=>{for(const a of A.slice(200))try{await db.doc('avisos/'+a.id).delete()}catch(e){break}})()}},err);
+})();
+// Notificações e convite
+const app=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const podeP=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+let ligado=false;
+async function inscreve(){const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+ if(!s){if(!window.casa.vpub){await window.casa.puxa()}s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(window.casa.vpub||ls('vpub'))})}
+ const j=s.toJSON();await window.casa.manda('inscreve',{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,quem:+eu});ligado=true;return s}
+function notif(){const c=$('sino');let t='',b='';
+ if(ligado)t='';
+ else if(!app()&&/iPhone|iPad/.test(navigator.userAgent))t='Para receber notificação, instale: toque em Compartilhar, depois em Adicionar à Tela de Início, e abra pelo ícone novo.';
+ else if(!podeP())t='Este celular ou navegador não aceita notificação. No iPhone precisa ser iOS 16.4 ou mais novo.';
+ else if(Notification.permission=='denied')t='As notificações estão bloqueadas. Libere nos Ajustes do celular, em Notificações, no aplicativo Tarefas.';
+ else{t='Receba um aviso no celular quando uma tarefa começar, terminar ou for mandada para você.';b='Ligar notificações'}
+ c.hidden=!t;$('sinoT').textContent=t;$('sinoB').hidden=!b;$('sinoB').textContent=b;$('bTeste').hidden=!ligado}
+async function teste(){try{const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription(),r=await window.casa.manda('teste',{endpoint:s.endpoint});toast(r.ok?'🔔':'📣',r.ok?'Teste enviado. Deve chegar em instantes.':'O teste não foi aceito (código '+r.st+').')}catch(e){toast('📣','O teste não saiu. Veja a internet.')}}
+$('sinoB').onclick=async()=>{if(!eu)return pergunta();$('sinoB').disabled=true;try{if(await Notification.requestPermission()=='granted'){await inscreve();await teste()}}catch(e){toast('📣','Não consegui ligar. Tente de novo.')}$('sinoB').disabled=false;notif()};
+$('bTeste').onclick=teste;
+async function religa(){if(eu&&podeP()&&Notification.permission=='granted')try{await inscreve()}catch(e){}notif()}
+$('bConv').onclick=()=>{const u=location.href.split('#')[0],o=eu==1?2:1;$('zE').textContent='🏠';$('zT').textContent='Convidar '+nome(o);$('zM').textContent='Mande este link. No iPhone, ele precisa ser aberto no Safari. Quem tem o link entra na casa, então não passe para mais ninguém.';$('zA').textContent='Mandar link no WhatsApp';$('zA').href='https://wa.me/'+tel(cfg['f'+o])+'?text='+encodeURIComponent('🏠 Nosso aplicativo de tarefas da casa. Abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início: '+u);$('dCfg').close();abre('dZap')};
+notif();religa();
+setInterval(desenha,60000);document.addEventListener('visibilitychange',()=>document.hidden||desenha());
+}
