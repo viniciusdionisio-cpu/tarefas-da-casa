@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tarefas da casa</title>
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="/icone-180.png"><link rel="icon" href="/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tarefas"><meta name="theme-color" content="#37c5cf">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0d1a);--ink:light-dark(#3b1230,#ffeef4);--soft:light-dark(#7a5069,#cfa9bd);--card:light-dark(#fdeef1,#34182b);--line:light-dark(#efd3db,#54304a);--sky:light-dark(#37c5cf,#0c5661);--hill:light-dark(#1b98a5,#083e47);--coral:#ff7460;--sun:#ffe15a;--p1:light-dark(#1b98a5,#4fd3dd);--p2:#ff7460}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,b.n{font-family:"Baloo 2",Figtree,sans-serif;line-height:1.05;margin:0}h2{font-size:23px;margin:26px 0 10px}
+button,input,select{font:inherit;color:inherit}button,.zap{cursor:pointer;min-height:44px;border:0;border-radius:14px;padding:8px 16px;font-weight:700;background:var(--card);color:var(--ink);text-decoration:none}
+button:active,.zap:active{transform:scale(.97)}:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+.go{background:var(--coral);color:#3b1230}.zap{display:flex;align-items:center;justify-content:center;background:#25d366;color:#06301a;min-height:52px}
+input,select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:8px 12px;font-size:16px}
+main{max-width:760px;margin:auto;padding:0 16px}.soft{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes balanca{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes pula{0%,60%,100%{transform:none}30%{transform:translateY(-8px) scale(1.06)}}
+@keyframes gira{0%,55%{transform:none}100%{transform:rotate(360deg)}}
+@keyframes treme{0%,70%,100%{transform:none}75%,85%{transform:translateX(-3px) rotate(-6deg)}80%,90%{transform:translateX(3px) rotate(6deg)}}
+.em{display:inline-block;line-height:1}.balanca{animation:balanca 1.8s ease-in-out infinite}.pula{animation:pula 1.7s ease-in-out infinite}.gira{animation:gira 3.2s ease-in-out infinite}.treme{animation:treme 2.2s linear infinite}
+</style></head><body>
+
+<style>
+header{background:linear-gradient(var(--sky) 78%,var(--hill) 78%);color:light-dark(#3b1230,#fff);padding:16px 16px 0}
+.top{max-width:760px;margin:auto;display:flex;align-items:center;gap:10px}.top h1{font-size:32px;font-weight:800;flex:1}
+.top button{background:light-dark(#ffffffb0,#ffffff24);color:inherit;padding:8px 12px}
+.cena{max-width:760px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,210px) minmax(0,1fr);align-items:end}
+.cena svg{display:block;width:100%}.jog{text-align:center;padding-bottom:14px;align-self:center}
+.jog .em{font-size:42px}.jog b.n{display:block;font-size:40px;font-weight:800}.jog span.q{display:block;font-weight:700;overflow-wrap:anywhere;line-height:1.15}
+.win{fill:#5b2a49;transition:fill .6s}.win.on{fill:var(--sun)}
+.fum{animation:fum 4s ease-out infinite;transform-box:fill-box}.fum:nth-of-type(2){animation-delay:2s}
+@keyframes fum{from{transform:none;opacity:.85}to{transform:translate(14px,-22px) scale(1.7);opacity:0}}
+.dia{background:var(--hill);color:#fff;text-align:center;font-weight:700;padding:4px 16px 14px;margin:0 -16px}
+</style>
+<header>
+ <div class="top"><h1>Tarefas da casa</h1><button id="bCfg" type="button">Ajustes</button></div>
+ <div class="cena">
+  <div class="jog" id="j1"></div>
+  <svg viewBox="0 0 200 180" role="img" aria-label="Casinha com as janelas acendendo conforme as tarefas de hoje são feitas">
+   <circle class="fum" cx="146" cy="30" r="7" fill="#fff"/><circle class="fum" cx="146" cy="30" r="6" fill="#fff"/>
+   <rect x="136" y="36" width="20" height="40" fill="#a93a3f"/><rect x="132" y="32" width="28" height="8" rx="2" fill="#7d2738"/>
+   <rect x="34" y="84" width="132" height="92" fill="#ffb199"/><rect x="118" y="84" width="48" height="92" fill="#ff977f"/>
+   <path d="M18 90 100 26l82 64z" fill="#d9443f"/><path d="M100 26l82 64h-40z" fill="#b5333a"/>
+   <g stroke="#fff" stroke-width="3"><circle class="win" cx="100" cy="66" r="10"/><rect class="win" x="46" y="98" width="22" height="22" rx="3"/><rect class="win" x="89" y="98" width="22" height="22" rx="3"/><rect class="win" x="132" y="98" width="22" height="22" rx="3"/><rect class="win" x="46" y="136" width="22" height="22" rx="3"/><rect class="win" x="132" y="136" width="22" height="22" rx="3"/></g>
+   <path d="M86 176v-34a14 14 0 0 1 28 0v34z" fill="#3b1230"/><circle cx="108" cy="156" r="2.4" fill="#ffe15a"/>
+   <rect x="78" y="174" width="44" height="6" rx="2" fill="#fff"/><circle cx="26" cy="168" r="14" fill="#3f9d4a"/><circle cx="176" cy="170" r="12" fill="#338a43"/>
+  </svg>
+  <div class="jog" id="j2"></div>
+ </div>
+ <div class="dia" id="dia">Abrindo as tarefas…</div>
+</header>
+
+<style>
+.fil{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.fil button{padding:8px 13px}.fil .go{margin-left:auto}[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.t{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border-radius:20px;padding:12px;margin-bottom:10px}
+.t>.em{font-size:42px;text-align:center}.t .nome{background:none;padding:0;min-height:44px;text-align:left;font-size:18px;line-height:1.2;border-radius:6px}
+.nome small{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:2px}.pts{font:800 20px "Baloo 2",sans-serif;text-align:center;line-height:1}.pts small{display:block;font:600 13px Figtree,sans-serif}
+.ac{grid-column:1/-1;display:flex;gap:8px;margin-top:4px}.ac button{flex:1;background:var(--bg);padding:8px 6px}.ac .go{background:var(--coral)}.ac .lem{flex:none;width:52px;font-size:20px;padding:0}
+.t.fz{box-shadow:inset 0 0 0 3px var(--sun)}.t.ok{opacity:.78}.t.ok .nome{text-decoration:line-through;text-decoration-thickness:2px}.t.ok .nome small{text-decoration:none;display:inline-block}
+.tarde{color:light-dark(#b3261e,#ff9d90);font-weight:700}
+.vazio{text-align:center;padding:34px 12px}.vazio .em{font-size:56px}
+.bar{margin:10px 0}.bar div{display:flex;justify-content:space-between;font-weight:700}.bar i{display:block;height:26px;border-radius:9px;margin-top:4px;min-width:6px}
+.li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.li .em{font-size:28px}.li p{margin:0;flex:1;overflow-wrap:anywhere}.li small{display:block;color:var(--soft);font-size:14px}.li.novo p{font-weight:700}
+.premio{background:var(--sun);color:#3b1230;border-radius:20px;padding:16px;margin-top:20px;display:flex;gap:14px;align-items:center}.premio .em{font-size:44px}.premio button{background:#3b1230;color:#fff}.premio p{margin:0;flex:1}
+.cab{display:flex;align-items:center;gap:8px;margin-top:16px}.cab h2{flex:1;text-align:center;margin:0}.cab button{font-size:26px;line-height:1;width:48px;padding:0}
+.sem,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.sem{color:var(--soft);font-size:13px;margin:12px 0 4px}
+.cal button{min-height:54px;padding:5px 0;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;font-size:16px}.cal .tem{background:var(--card)}.cal .hj{box-shadow:inset 0 0 0 2px var(--p2)}.cal button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cal i{display:block;height:7px;border-radius:9px;background:var(--p1);min-width:7px}.cal i.b{background:var(--p2)}.cal s{display:flex;gap:2px;text-decoration:none}.leg b{display:inline-block;width:12px;height:12px;border-radius:9px;margin:0 5px 0 0}.leg span{margin-right:16px}
+#barra{position:fixed;inset:auto 0 calc(70px + env(safe-area-inset-bottom,0px));z-index:4;background:#3b1230;border-top:3px solid var(--sun)}#barra div{max-width:760px;margin:auto;display:flex;gap:8px;padding:10px 16px}#barra .go{flex:1;min-height:50px}#barra button:disabled{opacity:.55}
+body.sel{padding-bottom:180px}.t.sl{display:flex;width:100%;text-align:left;font-weight:400;gap:12px}.t.sl .nome{flex:1;font-weight:700}.t.sl .cx{flex:none;width:30px;height:30px;border-radius:10px;border:3px solid var(--soft);display:grid;place-items:center;font-size:20px;font-weight:700;line-height:1}.t.sl[aria-pressed=true]{background:var(--sun);color:#3b1230}.t.sl[aria-pressed=true] small{color:#3b1230}.t.sl[aria-pressed=true] .cx{background:#3b1230;border-color:#3b1230;color:#fff}
+.msg,.li p{white-space:pre-line}.linha{display:flex;gap:8px}.linha button{flex:none}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5}nav div{max-width:760px;margin:auto;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;padding:4px;font-size:14px;position:relative}nav button span{display:block;font-size:24px;line-height:1.2}nav button[aria-current=page]{background:var(--card)}
+nav em{position:absolute;top:2px;left:calc(50% + 8px);background:#c9252d;color:#fff;border-radius:99px;font-style:normal;font-size:13px;min-width:20px;padding:0 5px}
+</style>
+<main>
+ <div class="premio" id="sino" hidden><span class="em treme">🔔</span><p id="sinoT"></p><button id="sinoB" type="button"></button></div>
+ <p id="erro" role="status" class="tarde" hidden></p>
+ <section id="vTarefas"><div class="fil"><button id="fT" type="button" aria-pressed="true">Todas</button><button id="fM" type="button" aria-pressed="false">Minhas</button><button id="bSel" type="button" aria-pressed="false">Selecionar</button><button id="bNova" type="button" class="go">Nova</button></div><div id="lista"></div></section>
+ <section id="vPlacar" hidden><h2>Nesta semana</h2><div id="bSem"></div><h2>Neste mês</h2><div id="bMes"></div>
+  <div class="premio"><span class="em balanca">🏆</span><p><b>Prêmio da semana</b><br><span id="premio"></span></p><button id="bPremio" type="button">Mudar</button></div>
+  <h2>Últimas concluídas</h2><div id="hist"></div></section>
+ <section id="vDias" hidden><div class="cab"><button id="mA" type="button" aria-label="Mês anterior">‹</button><h2 id="mT"></h2><button id="mP" type="button" aria-label="Próximo mês">›</button></div>
+  <div class="sem" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="cal" id="cal"></div><p class="soft leg" id="leg"></p><h2 id="dT"></h2><div id="dL"></div></section>
+ <section id="vAvisos" hidden><h2>Mandar um recado</h2><form id="fRec" class="linha"><input id="recado" maxlength="200" autocomplete="off" aria-label="Recado" placeholder="Ex.: Tira a carne do congelador"><button class="go">Mandar</button></form><h2>Avisos</h2><div id="avs"></div></section>
+</main>
+<div id="barra" hidden><div><button id="sX" type="button">Cancelar</button><button id="sOk" type="button" class="go"></button></div></div>
+<nav><div><button data-v="Tarefas" type="button" aria-current="page"><span>🧹</span>Tarefas</button><button data-v="Dias" type="button"><span>📅</span>Calendário</button><button data-v="Placar" type="button"><span>🏆</span>Placar</button><button data-v="Avisos" type="button"><span>🔔</span>Avisos<em id="nov" hidden></em></button></div></nav>
+
+<style>
+dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);width:min(460px,calc(100% - 24px));max-height:88dvh;overflow:auto;padding:20px}dialog::backdrop{background:#2a0c21b0}
+dialog h2{margin:0 0 12px}dialog label,fieldset{display:block;margin:0 0 12px;font-weight:600;border:0;padding:0}dialog label input,dialog label select{margin-top:4px;font-weight:400}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pe{display:flex;gap:8px;margin-top:8px}.pe>*{flex:1}
+.ems{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;max-height:160px;overflow:auto;margin-top:4px}.ems button{padding:0;font-size:26px;background:none}.ems [aria-pressed=true]{background:var(--sun)}
+.quem button{display:block;width:100%;font-size:19px;padding:14px;margin-bottom:10px}.quem .em{font-size:46px;display:block;margin-bottom:6px}
+.msg{background:var(--card);border-radius:16px;padding:14px;margin:0 0 14px;overflow-wrap:anywhere}#dZap{text-align:center}#zE{font-size:64px;margin:6px 0 12px}
+.chk{display:flex!important;gap:10px;align-items:center}.chk input{width:24px;min-height:24px;margin:0!important;accent-color:#ff7460;flex:none}
+#toasts{position:fixed;inset:12px 12px auto;z-index:20;display:grid;gap:8px;justify-items:center;pointer-events:none;border:0;background:none;padding:0;margin:0;width:auto}
+.toast{background:#3b1230;color:#fff;border:2px solid var(--sun);border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center;max-width:440px;width:100%;animation:desce .35s}.toast .em{font-size:30px}@keyframes desce{from{transform:translateY(-80px)}}
+.cf{position:fixed;left:50%;top:55%;font-size:30px;z-index:30;pointer-events:none;animation:voa 1.3s ease-out forwards}@keyframes voa{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){.cf{display:none}}
+</style>
+<dialog id="dQuem"><h2>Quem está usando este celular?</h2><div class="duo quem" id="quem"></div><p class="soft">Dá para trocar depois em Ajustes.</p></dialog>
+<dialog id="dTar"><form id="fTar"><h2 id="tTit">Nova tarefa</h2>
+ <label>Nome da tarefa<input id="tNome" maxlength="60" required autocomplete="off"></label>
+ <fieldset><span>Emoji</span><div class="ems" id="ems"></div></fieldset>
+ <div class="duo"><label>Pontos<input id="tPts" type="number" inputmode="numeric" min="1" max="500" required></label><label>Repete<select id="tRep"><option value="d">Todo dia</option><option value="w">Toda semana</option><option value="m">Todo mês</option><option value="x">Só uma vez</option></select></label>
+ <label id="lDia">Dia da semana<select id="tDia"><option value="">Qualquer dia</option><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
+ <label>Horário (opcional)<input id="tHora" type="time"></label><label>Quem faz<select id="tQuem"></select></label></div>
+ <div class="pe"><button type="button" data-x>Cancelar</button><button class="go">Salvar</button></div><div class="pe"><button type="button" id="bDel">Excluir tarefa</button></div></form></dialog>
+<dialog id="dCfg"><form id="fCfg"><h2>Ajustes</h2><p class="soft">O número do WhatsApp é com DDD. Ele só aparece para quem entra neste aplicativo.</p>
+ <div class="duo"><label>Nome 1<input id="c_n1" maxlength="20" required></label><label>Nome 2<input id="c_n2" maxlength="20" required></label><label>Carinha 1<select id="c_e1"></select></label><label>Carinha 2<select id="c_e2"></select></label><label>WhatsApp 1<input id="c_f1" type="tel" maxlength="20" placeholder="DDD e número"></label><label>WhatsApp 2<input id="c_f2" type="tel" maxlength="20" placeholder="DDD e número"></label></div>
+ <label>Prêmio da semana<input id="c_premio" maxlength="80" placeholder="Ex.: quem perder faz o almoço de domingo"></label>
+ <label class="chk"><input type="checkbox" id="c_zap">Também oferecer mensagem no WhatsApp</label>
+ <div class="pe"><button type="button" data-x>Fechar</button><button class="go">Salvar</button></div><div class="pe"><button type="button" id="bTeste" hidden>Testar notificação</button><button type="button" id="bConv">Convidar a outra pessoa</button></div><div class="pe"><button type="button" id="bTroca">Trocar quem usa este celular</button></div></form></dialog>
+<dialog id="dZap"><div id="zE" class="em pula"></div><h2 id="zT"></h2><p class="msg" id="zM"></p><a class="zap" id="zA" target="_blank" rel="noopener">Avisar no WhatsApp</a><div class="pe"><button type="button" data-x>Agora não</button></div></dialog>
+<div id="toasts" popover="manual" role="status"></div>
+
+<!--APP-->
+</body></html>
